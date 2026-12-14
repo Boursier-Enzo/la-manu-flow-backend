@@ -1,0 +1,36 @@
+services:
+  api:
+    build: .
+    pull_policy: build
+    environment:
+      # Dans le réseau Docker, la base s'appelle "db" et non "localhost".
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-lamanu}:${POSTGRES_PASSWORD:-lamanu-dev}@db:5432/${POSTGRES_DB:-lamanuflow}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./migrations:/app/migrations
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "/app/.venv/bin/alembic upgrade head &&
+             exec /app/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lamanu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lamanu-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-lamanuflow}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
