@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.shared.base import Base
 
 if TYPE_CHECKING:
-    from app.features.classes.models import SchoolClass
+    from app.features.SchoolClass.models import SchoolClass
     from app.features.documents.models import Document
 
 
