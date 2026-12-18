@@ -1,7 +1,7 @@
 """Importer ici chaque modèle pour qu'Alembic le voie dans Base.metadata."""
 
-from app.features.schoolclass.models import SchoolClass
 from app.features.documents.models import Document
+from app.features.schoolclass.models import SchoolClass
 from app.features.users.models import User
 from app.shared.base import Base
 
