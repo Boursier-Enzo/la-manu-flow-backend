@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.shared.base import Base
 
 if TYPE_CHECKING:
-    from app.features.SchoolClass.models import SchoolClass
+    from app.features.schoolclass.models import SchoolClass
     from app.features.documents.models import Document
 
 
@@ -40,13 +40,17 @@ class User(Base):
     lastname: Mapped[str] = mapped_column(String(100))
     firstname: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     role: Mapped[Role] = mapped_column(_enum(Role, "role"), default=Role.STUDENT)
     # Null pour un formateur ou un admin, qui n'appartiennent à aucune classe.
     class_id: Mapped[int | None] = mapped_column(
         ForeignKey("classes.id", ondelete="SET NULL"), index=True
     )
-    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    is_admin: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false"
+    )
 
     school_class: Mapped[SchoolClass | None] = relationship(back_populates="students")
     documents: Mapped[list[Document]] = relationship(
